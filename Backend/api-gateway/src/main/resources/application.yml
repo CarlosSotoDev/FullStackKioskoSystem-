@@ -1,0 +1,28 @@
+# Archivo: `Backend/api-gateway/src/main/resources/application.yml`
+server:
+  port: 8762 # Puerto donde escucha esta instancia del API Gateway
+
+spring:
+  application:
+    name: api-gateway # Nombre lógico del servicio usado en registros y discovery
+    # `spring.application.instance_id` puede definirse externamente para controlar el instance-id;
+    # si no se provee, se usa ${random.value} como fallback en la composición de abajo.
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true                # Habilita discovery-locator para enrutar por nombres de servicio registrados
+          lower-case-service-id: true  # Fuerza a usar serviceId en minúsculas al generar rutas
+
+eureka:
+  instance:
+    # Composición de instance-id: <app-name>:<instance_id o random>:<port>
+    # - Usa `spring.application.instance_id` si está definido
+    # - Si no, usa ${random.value} como fallback
+    # - Añade el puerto para asegurar unicidad entre múltiples instancias en la misma máquina
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}:${server.port}
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka # URL del servidor Eureka
+    register-with-eureka: true # Indica si esta app se registra en Eureka
+    fetch-registry: true       # Indica si esta app descarga el registro de servicios
